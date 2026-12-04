@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f3350">
+<meta name="mobile-web-app-capable" content="yes">
+<title>DC Rate Registry Calculator</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="currentColor" opacity=".18"/><path d="M6 24V12l10-6 10 6v12H6zm4-2h4v-6h4v6h4V13.4L16 9.5 10 13.4V22z" fill="currentColor"/></svg>
+      <div><h1>DC Rate Registry Calculator  - by Syed Muhammad Umair Gardaizi | Arazi Moawin</h1><p>Property transfer costs, taxes and party-wise payables | Sahiwal</p></div>
+    </div>
+    <div class="topbtns noprint"><button type="button" class="btn ghost" id="openCalc">Area calculator</button><button type="button" class="btn ghost" id="clr">Clear all</button></div>
+  </div>
+</header>
+
+<main class="layout">
+  <div class="form-col">
+
+    <section class="card cases noprint">
+      <details id="casesBox">
+        <summary class="casesum"><span>Saved cases &amp; receipt details</span><span class="tip" id="autosave">Autosave on</span></summary>
+        <div class="cases-body">
+          <h3>Saved cases</h3>
+          <div class="caserow"><input id="caseName" type="text" placeholder="Case name, e.g. Plot 14, Block C" aria-label="Case name"><button type="button" class="btn" id="caseSave">Save case</button></div>
+          <input id="caseSearch" type="search" placeholder="Search saved cases" aria-label="Search saved cases">
+          <select id="caseList" size="5" aria-label="Saved cases"></select>
+          <div class="tip" id="caseCount"></div>
+          <div class="caserow"><button type="button" class="btn" id="caseLoad">Load</button><button type="button" class="btn" id="caseDup">Duplicate</button><button type="button" class="btn" id="caseRen">Rename</button><button type="button" class="btn danger" id="caseDel">Delete</button></div>
+          <div class="tip" id="caseMsg">Your current inputs are saved automatically in this browser.</div>
+          <div class="caserow" id="diskRow"><button type="button" class="btn" id="caseFolder">Choose program folder</button><button type="button" class="btn" id="caseReconnect" hidden>Reconnect folder</button><button type="button" class="btn" id="caseSync" hidden>Reload from folder</button></div>
+          <div class="tip" id="diskMsg">Saved cases are also written as files to a SavedCases folder once you choose your program folder.</div>
+          <h3>Receipt details</h3>
+          <div class="tip">Extra information shown on the printed receipt and included in the copied summary.</div>
+          <div id="dlist"></div>
+          <button type="button" class="btn small" id="addd">+ Add detail</button>
+          <datalist id="dlabels"><option value="Property address"><option value="Plot / Khasra no."><option value="Tehsil / District"><option value="Agent / Dealer"><option value="Contact"><option value="Notes"></datalist>
+        </div>
+      </details>
+    </section>
+
+    <section class="card"><details class="step" open>
+      <summary class="step-head"><span class="num">1</span><div><h2>Parties</h2><p class="hint">Add sellers and purchasers, set filer status and each party’s share.</p></div></summary>
+      <div class="seg" id="smode" role="group" aria-label="Adjust shares by"><span>Adjust shares by</span><button type="button" class="on" data-m="pct">Percentage</button><button type="button" data-m="area">Area</button></div>
+      <div class="tip" id="mtip"></div>
+      <div class="grid">
+        <div class="pcol"><label for="ns">Number of sellers <em>(236C)</em></label><input id="ns" type="number" min="1" step="1" value="1" inputmode="numeric"><div id="sellers"></div><div id="serr" class="err"></div><button type="button" class="btn small" id="seq">Split equally</button></div>
+        <div class="pcol"><label for="nb">Number of purchasers <em>(236K)</em></label><input id="nb" type="number" min="1" step="1" value="1" inputmode="numeric"><div id="buyers"></div><div id="berr" class="err"></div><button type="button" class="btn small" id="beq">Split equally</button></div>
+      </div>
+    </details></section>
+
+    <section class="card"><details class="step" open>
+      <summary class="step-head"><span class="num">2</span><div><h2>Land value</h2><p class="hint">Enter the DC rate and area, or a total amount. The higher value is used.</p></div></summary>
+      <div class="grid">
+        <div><label for="rate">DC rate (Rs)</label>
+          <div class="row"><input id="rate" type="text" inputmode="decimal" data-money placeholder="e.g. 1500000">
+          <select id="rateUnit"><option value="marla">per marla</option><option value="kanal">per kanal</option><option value="acre">per acre</option><option value="sqft">per sq ft</option><option value="sqyd">per sq yd</option></select></div></div>
+        <div><label for="area">Area</label>
+          <div class="row"><input id="area" type="number" inputmode="decimal" min="0" placeholder="e.g. 10">
+          <select id="areaUnit"><option value="marla">marla</option><option value="kanal">kanal</option><option value="acre">acre</option><option value="sqft">sq ft</option><option value="sqyd">sq yd</option><option value="manual">Manual (kanal-marla-sq ft)</option></select></div></div>
+      </div>
+      <div class="areabar"><span class="tip" id="areaTip"></span></div>
+      <div class="field"><label for="direct">Total property amount (Rs), optional</label>
+        <input id="direct" type="text" inputmode="decimal" data-money placeholder="Higher of the two values is used"></div>
+      <div class="field"><label for="fbr">FBR value (Rs), optional <em>(used for 236C and 236K only)</em></label>
+        <div class="row"><input id="fbr" type="text" inputmode="decimal" data-money placeholder="e.g. 1200000">
+        <select id="fbrUnit"><option value="marla">per marla</option><option value="total">total (lump sum)</option></select></div>
+        <label class="sarchk" style="margin:8px 0 0"><input type="checkbox" id="fbrHigher" checked> Use the higher of FBR value and property value (untick to always use the FBR value)</label>
+        <div class="tip" id="fbrTip" style="margin-top:6px"></div></div>
+    </details></section>
+
+    <section class="card"><details class="step" open>
+      <summary class="step-head"><span class="num">3</span><div><h2>Construction</h2><p class="hint">Add the cost of any building on the plot.</p></div></summary>
+      <label for="cons">Is the property constructed?</label>
+      <select id="cons"><option value="no">No</option><option value="yes">Yes</option></select>
+      <div id="consBox" class="hide">
+        <div class="grid field">
+          <div><label for="carea">Constructed area (sq ft)</label><input id="carea" type="text" inputmode="decimal" data-money></div>
+          <div><label for="crate">Cost per sq ft (Rs)</label><input id="crate" type="text" inputmode="decimal" data-money></div>
+        </div>
+        <div class="field"><label for="cdirect">Construction cost / ملبہ (Rs), optional</label>
+          <input id="cdirect" type="text" inputmode="decimal" data-money placeholder="Higher of the two values is used"></div>
+        <div class="field"><label for="map">Is the map approved / sanctioned?</label>
+          <select id="map"><option value="yes">Yes, sanctioned</option><option value="no">No, not sanctioned</option></select></div>
+      </div>
+    </details></section>
+
+    <section class="card"><details class="step" open>
+      <summary class="step-head"><span class="num">4</span><div><h2>Additional expenses</h2><p class="hint">Any extra cost, such as dealer fee or typing charges. Added to the grand total.</p></div></summary>
+      <div id="xlist"></div>
+      <button type="button" class="btn small" id="addx">+ Add expense</button>
+    </details></section>
+
+    <section class="card">
+      <details><summary>Rates and fees</summary>
+        <h3>Area units</h3>
+        <div class="grid">
+          <div><label for="sqmPre">Marla size</label><select id="sqmPre"><option value="272">1 Marla = 272 sq ft</option><option value="225">1 Marla = 225 sq ft</option><option value="">Custom</option></select></div>
+          <div><label for="sqm">Sq ft per marla</label><input id="sqm" type="number" step="0.01" min="0" value="272"></div>
+          <div><label for="mpk">Marla per kanal</label><input id="mpk" type="number" step="0.01" min="0" value="20"></div>
+          <div></div>
+          <div><label for="apkPre">Acre size</label><select id="apkPre"><option value="8">1 Acre = 8 Kanal</option><option value="9.65">1 Acre = 9 Kanal 13 Marla</option><option value="9.8">1 Acre = 9 Kanal 16 Marla</option><option value="">Custom</option></select></div>
+          <div><label for="apk">Kanal per acre</label><input id="apk" type="number" step="0.01" min="0" value="8"></div>
+        </div>
+        <h3>Charges</h3>
+        <div class="grid">
+          <div><label for="sd">Stamp duty (%)</label><input id="sd" type="number" step="0.01" value="1"></div>
+          <div><label for="tt">TTIP (%)</label><input id="tt" type="number" step="0.01" value="1"></div>
+          <div><label for="um">Unsanctioned map charge (%)</label><input id="um" type="number" step="0.01" value="2"></div>
+        </div>
+        <h3>PLRA</h3>
+        <div class="grid">
+          <div><label for="pl">Threshold (Rs)</label><input id="pl" type="text" inputmode="decimal" data-money value="3600000"></div>
+          <div><label for="plf">Fixed fee up to threshold (Rs)</label><input id="plf" type="text" inputmode="decimal" data-money value="3600"></div>
+          <div><label for="plp">Rate above threshold (%)</label><input id="plp" type="number" step="0.01" value="0.1"></div>
+        </div>
+        <h3>Withholding taxes</h3>
+        <div class="grid">
+          <div><label for="c1">236C seller, filer (%)</label><input id="c1" type="number" step="0.01" value="2.75"></div>
+          <div><label for="c2">236C seller, non-filer (%)</label><input id="c2" type="number" step="0.01" value="11.5"></div>
+          <div><label for="k1">236K purchaser, filer (%)</label><input id="k1" type="number" step="0.01" value="1.25"></div>
+          <div><label for="k2">236K purchaser, non-filer (%)</label><input id="k2" type="number" step="0.01" value="10.5"></div>
+        </div>
+        <h3>Additional fee</h3>
+        <div class="grid">
+          <div><label for="fl">Value limit (Rs)</label><input id="fl" type="text" inputmode="decimal" data-money value="500000"></div>
+          <div><label for="fh">Fee above limit (Rs)</label><input id="fh" type="text" inputmode="decimal" data-money value="1600"></div>
+          <div><label for="fo">Fee at or below limit (Rs)</label><input id="fo" type="text" inputmode="decimal" data-money value="1100"></div>
+        </div>
+      </details>
+    </section>
+  </div>
+
+  <aside class="side">
+    <section class="card summary noprint">
+      <div class="sum-top"><span>Grand total payable</span><span id="status" class="badge ok">Shares balanced</span></div>
+      <div class="sum-amt" id="sumTotal">Rs 0</div>
+      <div class="paytiles"><div class="tile"><span>Seller pays</span><b id="sumSellerPay">Rs 0</b></div><div class="tile"><span>Purchaser pays</span><b id="sumBuyerPay">Rs 0</b></div></div>
+      <div class="tiles">
+        <div class="tile"><span>Property value</span><b id="sumValue">Rs 0</b></div>
+        <div class="tile"><span>Registry charges</span><b id="sumCharges">Rs 0</b></div>
+        <div class="tile"><span>Seller tax (236C)</span><b id="sumSeller">Rs 0</b></div>
+        <div class="tile"><span>Purchaser tax (236K)</span><b id="sumBuyer">Rs 0</b></div>
+        <div class="tile wide"><span>Additional expenses</span><b id="sumExp">Rs 0</b></div>
+      </div>
+    </section>
+
+    <section class="card result-card" id="receipt">
+      <div class="rhead"><b>Property Registry Estimate - by Syed Muhammad Umair Gardaizi | Arazi Moawin Sahiwal</b><span id="rdate"></span></div>
+      <div id="rdetails" class="rdetails"></div>
+      <h2>Detailed breakdown</h2>
+      <div id="out"></div>
+      <div class="total"><span>Grand total (all charges and taxes)</span><b id="total">Rs 0</b></div>
+      <div class="note">Estimate only. - Error Margin +-1,000/Rs</div>
+      <div class="opts noprint"><span>Include “Who pays what” in:</span><label><input type="checkbox" id="incWhoPrint" checked> Print</label><label><input type="checkbox" id="incWhoCopy" checked> Copy</label></div>
+      <div class="actions noprint"><button type="button" class="btn primary" id="print">Print receipt</button><button type="button" class="btn" id="copy">Copy summary</button></div>
+    </section>
+  </aside>
+</main>
+
+<div class="mbar noprint"><div><small>Grand total</small><b id="mtotal">Rs 0</b></div><a href="#receipt">View breakdown</a></div>
+<div class="scrim noprint" id="calcScrim" hidden></div>
+<aside class="drawer noprint" id="calcDrawer" aria-hidden="true" aria-label="Area calculator">
+  <div class="drawer-head"><h2>Area Calculator</h2><button type="button" class="xdel" id="calcClose">Close</button></div>
+  <div class="drawer-body">
+    <div class="seg" id="caMode" role="group" aria-label="Calculator mode"><button type="button" class="on" data-m="conv">Convert units</button><button type="button" data-m="add">Add areas</button></div>
+    <div id="caConv"><p class="hint">Enter any combination of units to convert between them.</p>
+    <label class="sarchk"><input type="checkbox" id="caSarC"> Include sarsahi (1 marla = 9 sarsahi)</label>
+    <div class="grid">
+      <div><label for="ca_acre">Acre</label><input id="ca_acre" type="number" min="0" inputmode="decimal"></div>
+      <div><label for="ca_kanal">Kanal</label><input id="ca_kanal" type="number" min="0" inputmode="decimal"></div>
+      <div><label for="ca_marla">Marla</label><input id="ca_marla" type="number" min="0" inputmode="decimal"></div>
+      <div id="ca_sarWrap" hidden><label for="ca_sar">Sarsahi</label><input id="ca_sar" type="number" min="0" inputmode="decimal"></div>
+      <div><label for="ca_sqft">Square feet</label><input id="ca_sqft" type="number" min="0" inputmode="decimal"></div>
+    </div>
+    <div class="grid field">
+      <div><label for="caAcre">Acre size</label><select id="caAcre"><option value="8">1 Acre = 8 Kanal</option><option value="9.65">1 Acre = 9 Kanal 13 Marla</option><option value="9.8">1 Acre = 9 Kanal 16 Marla</option><option value="">Custom</option></select></div>
+      <div><label for="caMarla">Marla size</label><select id="caMarla"><option value="272">1 Marla = 272 sq ft</option><option value="225">1 Marla = 225 sq ft</option><option value="">Custom</option></select></div>
+    </div>
+    <div class="actions"><button type="button" class="btn primary" id="caCalc">Calculate</button><button type="button" class="btn" id="caClear">Clear</button></div>
+    <table class="catable"><caption>Land area</caption><tbody>
+      <tr><th>Acre</th><td id="ca_oAcre">0</td></tr><tr><th>Kanal</th><td id="ca_oKanal">0</td></tr><tr><th>Marla</th><td id="ca_oMarla">0</td></tr><tr id="ca_rowS" hidden><th>Sarsahi</th><td id="ca_oSar">0</td></tr><tr><th>Sq Ft</th><td id="ca_oSqft">0</td></tr><tr><th>K-M-F</th><td id="ca_oKmf">0-0-0</td></tr><tr id="ca_rowB" hidden><th>K-M-S-F</th><td id="ca_oKmsf">0-0-0-0</td></tr>
+    </tbody></table>
+    <button type="button" class="btn small" id="caUse">Use as land area</button>
+    <p class="tip">Unit sizes follow the Area units set under Rates and fees. “Use as land area” fills the Manual area field (kanal-marla-sq ft).</p></div>
+    <div id="caAdd" hidden>
+      <p class="hint">Add each person’s area as kanal, marla and sq ft. The total is shown in kanal-marla-sq ft.</p>
+      <label class="sarchk"><input type="checkbox" id="caSarA"> Include sarsahi (1 marla = 9 sarsahi)</label>
+      <div class="field0"><label for="adN">Number of persons</label><input id="adN" type="number" min="1" step="1" value="2" inputmode="numeric"></div>
+      <div class="adh"><span>Name</span><span>K</span><span>M</span><span class="hs">S</span><span>Sq ft</span></div>
+      <div id="adList"></div>
+      <div class="adtotal"><span>Total</span><b id="adTotal">0-0-0</b></div>
+      <div class="tip" id="adSub"></div>
+      <div class="actions"><button type="button" class="btn primary" id="adUse">Use as land area</button><button type="button" class="btn" id="adClear">Clear</button></div>
+    </div>
+  </div>
+</aside>
+<script src="script.js"></script>
+<script>if(/[?&]test\b/.test(location.search)){var ts=document.createElement("script");ts.src="tests.js";document.body.appendChild(ts)}</script>
+</body>
+</html>

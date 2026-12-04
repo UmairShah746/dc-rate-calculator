@@ -1,0 +1,24 @@
+{
+  "name": "dc-rate-registry-calculator",
+  "version": "1.0.0",
+  "private": true,
+  "description": "DC Rate Registry Calculator - Android app (Capacitor)",
+  "scripts": {
+    "prepare-web": "node scripts/prepare-web.js",
+    "android:add": "npx cap add android",
+    "android:patch": "node scripts/patch-android.js",
+    "android:sync": "npm run prepare-web && npx cap sync android && npm run android:patch",
+    "icons": "npx capacitor-assets generate --android",
+    "apk": "node scripts/build-apk.js"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/core": "^7.0.0",
+    "@capacitor/filesystem": "^7.0.0",
+    "@capacitor/share": "^7.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^7.0.0"
+  }
+}
